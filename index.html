@@ -59,6 +59,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .info small{display:block;color:var(--mute);font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 h3{font-size:18px;margin:22px 0 8px}
+.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.ed label,.full{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.full{margin-top:10px}
+.ed select,.ed input,textarea{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;font-size:16px;color:var(--ink);font-family:inherit}textarea{min-height:70px;width:100%}
+.lbl{font-size:13px;color:var(--mute);margin-top:12px}.chks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:6px}.chk{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+#pinDlg{max-width:380px}#pinDlg .db input{width:100%;min-height:48px;font-size:20px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .foot{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 30px}
 </style>
 </head>
@@ -98,6 +103,7 @@ h3{font-size:18px;margin:22px 0 8px}
 </select>
 <input type="search" id="q" placeholder="ابحث باسم المدرسة أو المدرب أو الرقم" aria-label="بحث">
 <button class="btn" id="refresh">تحديث</button>
+<button class="btn" id="adminBtn">دخول المشرفين</button>
 </div></div>
 
 <main><div class="w">
@@ -113,15 +119,40 @@ h3{font-size:18px;margin:22px 0 8px}
 <div class="info" id="d-info"></div>
 <h3>الزيارة</h3>
 <div class="info" id="d-visit"></div>
+<div id="editBox" hidden>
+<h3>تعديل البيانات</h3>
+<div class="ed">
+<label>استلام المعدات<select id="e-E"><option>تم الاستلام</option><option>ناقص</option><option>لم يستلم</option><option>يُراجع</option></select></label>
+<label>الحلبة مركبة<select id="e-F"><option value=""></option><option>جاهز</option><option>قيد التجهيز</option><option>لم يبدأ</option></select></label>
+<label>الروبوت ومحطة القيادة<select id="e-G"><option value=""></option><option>جاهز</option><option>قيد التجهيز</option><option>لم يبدأ</option></select></label>
+<label>صور الجاهزية<select id="e-H"><option>لا</option><option>نعم</option></select></label>
+<label>توقيع استلام العهدة<select id="e-K"><option>لم يتم</option><option>تم التوقيع</option></select></label>
+<label>تم إرسال رسالة العهدة<select id="e-L"><option>لا</option><option>نعم</option></select></label>
+<label>تسجيل الفريق بالموقع<select id="e-S"><option>لا</option><option>نعم</option></select></label>
+<label>جوال المدرب<input id="e-N" type="tel" dir="ltr"></label>
+</div>
+<label class="full">النواقص والأسئلة<textarea id="e-I"></textarea></label>
+<h3>الزيارة</h3>
+<div class="ed"><label>تاريخ الزيارة<input id="e-O" type="date" dir="ltr"></label></div>
+<div class="lbl">اسم الزائر</div><div id="e-P" class="chks"></div>
+<div class="lbl">قائمة التشييك</div><div id="e-Q" class="chks"></div>
+<label class="full">ملاحظات الزيارة<textarea id="e-R"></textarea></label>
+<div class="row"><button class="btn pri" id="save">حفظ التعديلات</button><span id="saveMsg" class="co"></span></div>
+</div>
 <div class="row"><a class="btn" id="callBtn" href="#">اتصال</a><a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">واتساب</a></div>
 <h3>صور التوثيق</h3>
 <div class="row" id="stages"></div>
 <div class="row"><a class="btn" id="folderLink" href="#" target="_blank" rel="noopener">افتح مجلد الفريق كامل</a></div>
 </div>
 </dialog>
+<dialog id="pinDlg"><div class="dh"><h2>دخول المشرفين</h2><p>اكتب الرمز السري للتعديل</p><button class="x" id="pinClose" aria-label="إغلاق">×</button></div><div class="db"><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"><div class="row"><button class="btn pri" id="pinOk">دخول</button><span id="pinMsg" class="co"></span></div></div></dialog>
 
 <script>
 (function(){
+var API="https://script.google.com/macros/s/AKfycbzgZnJy_mpqf-u0-yLj1CwPDU9BDjeoy1jzg9NlpOeXenfVoC9rTAWYp74d96xMc3BJ/exec";
+var VISITORS=["أ. غزيل الحارثي","أ. عوض المالكي","أ. مروة الجحدلي","أ. مريم وجيه"];
+var CHECKS=["الحلبة مركبة وجاهزة","الروبوت ومحطة القيادة جاهزة","الطلاب مسجلين ومتواجدين","تم تصوير الفريق والحلبة","نموذج العهدة مستكمل ومرفوع","تم تسجيل النواقص والأسئلة"];
+var PIN=null,cur=null;try{PIN=sessionStorage.getItem("pin")}catch(e){}
 var PUB="https://docs.google.com/spreadsheets/d/e/2PACX-1vSeKuFFmvu4NwD0NtogwdpOS2g9BQeW-h4qwxVfpDUpCUU964KGJgZ_2j4JF2a2UGF1n-Wa_EjXiTZb/pub";
 var GIDS={b:"2132336791",g:"454167289"};
 var STAGES=["الاستلام","تركيب الحلبة","التدريب","الفحص والتحكيم","المسابقة"];
@@ -151,21 +182,24 @@ function parseCSV(txt){
   if(f!==""||row.length){row.push(f);rows.push(row)}
   return rows;
 }
+function rowObj(g,v,i){return {g:g,row:i,B:v[1],C:v[2]||"",D:v[3]||"",E:v[4]||"",F:v[5]||"",G:v[6]||"",H:v[7]||"",I:v[8]||"",J:v[9]||"",K:v[10]||"",L:v[11]||"",M:String(v[12]).trim(),N:(v[13]||"").replace(/\D/g,""),O:v[14]||"",P:v[15]||"",Q:v[16]||"",R:v[17]||"",S:v[18]||""}}
+function done(out){out.sort(function(a,b){return a.g===b.g?a.row-b.row:(a.g==="b"?-1:1)});teams=out;draw();if(cur){var n=teams.filter(function(t){return t.g===cur.g&&t.M===cur.M})[0];if(n)cur=n}state("آخر تحديث: "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})+(PIN?" · وضع التعديل مفعّل":""))}
+function loadCSV(){
+  var out=[];
+  return Promise.all(["b","g"].map(function(g){
+    return fetch(PUB+"?gid="+GIDS[g]+"&single=true&output=csv&t="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(txt){
+      parseCSV(txt).slice(3).forEach(function(v,i){if(!v[1]||!v[12])return;out.push(rowObj(g,v,i))});
+    });
+  })).then(function(){done(out)});
+}
 function load(){
   state("جاري تحميل البيانات…");
-  var out=[];
-  Promise.all(["b","g"].map(function(g){
-    return fetch(PUB+"?gid="+GIDS[g]+"&single=true&output=csv&t="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(txt){
-      parseCSV(txt).slice(3).forEach(function(v,i){
-        if(!v[1]||!v[12])return;
-        out.push({g:g,row:i,B:v[1],C:v[2]||"",D:v[3]||"",E:v[4]||"",F:v[5]||"",G:v[6]||"",H:v[7]||"",I:v[8]||"",J:v[9]||"",K:v[10]||"",L:v[11]||"",M:String(v[12]).trim(),N:(v[13]||"").replace(/\D/g,""),O:v[14]||"",P:v[15]||"",Q:v[16]||"",R:v[17]||"",S:v[18]||""});
-      });
-    });
-  })).then(function(){
-    out.sort(function(a,b){return a.g===b.g?a.row-b.row:(a.g==="b"?-1:1)});
-    teams=out;draw();
-    state("آخر تحديث: "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"}));
-  }).catch(function(e){state("تعذّر تحميل البيانات. تأكد من الإنترنت واضغط «تحديث».")});
+  if(API.indexOf("http")!==0)return loadCSV().catch(function(){state("تعذّر تحميل البيانات. اضغط «تحديث».")});
+  return fetch(API+"?t="+Date.now()).then(function(r){return r.json()}).then(function(j){
+    if(!j.ok)throw new Error(j.error);var out=[];
+    ["b","g"].forEach(function(g){(j[g]||[]).forEach(function(v,i){if(!v[1]||!v[12])return;out.push(rowObj(g,v,i))})});
+    done(out);
+  }).catch(function(){return loadCSV().catch(function(){state("تعذّر تحميل البيانات. اضغط «تحديث».")})});
 }
 
 var cls={"تم الاستلام":"ok","ناقص":"mid","لم يستلم":"bad","يُراجع":"mid","تم التوقيع":"ok","لم يتم":"bad","جاهز":"ok","قيد التجهيز":"info","لم يبدأ":"bad"};
@@ -190,6 +224,7 @@ function draw(){
     '<div class="pills"><span class="p '+(cls[t.E]||"")+'">'+esc(t.E||"—")+'</span><span class="p '+(cls[t.K]||"")+'">العهدة: '+esc(t.K||"—")+'</span><span class="p '+(t.L==="نعم"?"ok":"bad")+'">الرسالة: '+esc(t.L||"—")+'</span>'+(t.F?'<span class="p '+(cls[t.F]||"")+'">الحلبة: '+esc(t.F)+'</span>':'')+(t.O?'<span class="p info">زيارة: '+esc(t.O)+'</span>':'')+'</div></button>'}).join(""):'<div class="empty">'+(n?"ما فيه فرق تطابق التصفية":"…")+'</div>';
 }
 function open(t){
+  cur=t;fillEdit(t);
   $("d-sc").textContent=t.B;
   $("d-co").textContent=(t.C||"بدون اسم مدرب")+" · "+(t.D==="FLL"?"المؤسسين (FLL)":"FTC")+" · "+(t.g==="b"?"بنين":"بنات");
   var items=[["استلام المعدات",t.E],["الحلبة مركبة",t.F],["الروبوت ومحطة القيادة",t.G],["صور الجاهزية",t.H],["توقيع استلام العهدة",t.K],["تم إرسال رسالة العهدة",t.L],["تسجيل الفريق بالموقع",t.S],["جوال المدرب",t.N],["النواقص والأسئلة",t.I],["ملاحظات كشف التسليم",t.J]];
@@ -204,6 +239,45 @@ function open(t){
   $("folderLink").href="https://drive.google.com/drive/folders/"+team;
   $("dlg").showModal();
 }
+function fillEdit(t){
+  $("editBox").hidden=!PIN;if(!PIN)return;
+  ["E","F","G","H","K","L"].forEach(function(k){$("e-"+k).value=t[k]||""});
+  $("e-S").value=t.S==="نعم"?"نعم":"لا";$("e-N").value=t.N||"";$("e-I").value=t.I||"";$("e-R").value=t.R||"";
+  $("e-O").value=/^\d{4}-\d{2}-\d{2}$/.test(t.O||"")?t.O:"";
+  var who=(t.P||"").split("،").map(function(x){return x.trim()}).filter(Boolean);
+  var vl=VISITORS.concat(who.filter(function(x){return VISITORS.indexOf(x)<0}));
+  $("e-P").innerHTML=vl.map(function(n){return '<label class="chk"><input type="checkbox" value="'+esc(n)+'"'+(who.indexOf(n)>=0?" checked":"")+'> '+esc(n)+'</label>'}).join("");
+  var dn=(t.Q||"").split("،").map(function(x){return x.trim()});
+  $("e-Q").innerHTML=CHECKS.map(function(c){return '<label class="chk"><input type="checkbox" value="'+esc(c)+'"'+(dn.indexOf(c)>=0?" checked":"")+'> '+esc(c)+'</label>'}).join("");
+  $("saveMsg").textContent="";
+}
+function post(body){return fetch(API,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()})}
+function save(){
+  var t=cur;if(!t||!PIN)return;var v={};
+  ["E","F","G","H","K","L","S","I","R","O"].forEach(function(k){v[k]=$("e-"+k).value});
+  v.N=$("e-N").value.replace(/\D/g,"");
+  v.P=[].map.call(document.querySelectorAll("#e-P input:checked"),function(x){return x.value}).join("، ");
+  v.Q=[].map.call(document.querySelectorAll("#e-Q input:checked"),function(x){return x.value}).join("، ");
+  $("save").disabled=true;$("saveMsg").textContent="جاري الحفظ…";
+  post({pin:PIN,g:t.g,M:t.M,v:v}).then(function(j){
+    if(j.ok){for(var k in v)t[k]=v[k];draw();open(t);$("saveMsg").textContent="تم الحفظ في ملف المتابعة ✓"}
+    else if(j.error==="bad_pin"){logout();$("saveMsg").textContent="الرمز غير صحيح، ادخل مرة ثانية."}
+    else $("saveMsg").textContent="ما انحفظ ("+j.error+")";
+  }).catch(function(){$("saveMsg").textContent="ما انحفظ، تأكد من الإنترنت وجرّب مرة ثانية."}).then(function(){$("save").disabled=false});
+}
+function logout(){PIN=null;try{sessionStorage.removeItem("pin")}catch(e){}$("adminBtn").textContent="دخول المشرفين";$("editBox").hidden=true;state("تم الخروج من وضع التعديل")}
+function login(){
+  var p=$("pinIn").value.trim();if(!p)return;$("pinMsg").textContent="جاري التحقق…";
+  post({pin:p,action:"check"}).then(function(j){
+    if(j.ok){PIN=p;try{sessionStorage.setItem("pin",p)}catch(e){}$("pinDlg").close();$("adminBtn").textContent="خروج من التعديل";state("وضع التعديل مفعّل: افتح أي مدرسة وعدّل بياناتها");if(cur&&$("dlg").open)fillEdit(cur)}
+    else $("pinMsg").textContent=j.error==="locked"?"محاولات كثيرة، جرّب بعد 10 دقايق":(j.error==="no_pin"?"ما تم تعيين رمز بعد":"الرمز غير صحيح");
+  }).catch(function(){$("pinMsg").textContent="تعذّر الاتصال"});
+}
+$("adminBtn").addEventListener("click",function(){if(PIN){logout();return}if(API.indexOf("http")!==0){state("التعديل غير مفعّل بعد");return}$("pinIn").value="";$("pinMsg").textContent="";$("pinDlg").showModal();$("pinIn").focus()});
+$("pinOk").addEventListener("click",login);$("pinIn").addEventListener("keydown",function(e){if(e.key==="Enter")login()});
+$("pinClose").addEventListener("click",function(){$("pinDlg").close()});
+$("save").addEventListener("click",save);
+if(PIN)$("adminBtn").textContent="خروج من التعديل";
 function seg(id,k){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;F[k]=b.dataset.v;[].forEach.call($(id).children,function(x){x.setAttribute("aria-pressed",x===b)});draw()})}
 seg("f-g","g");seg("f-c","c");
 $("f-s").addEventListener("change",function(e){F.s=e.target.value;draw()});

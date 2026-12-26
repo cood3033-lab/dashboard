@@ -66,20 +66,44 @@ h3{font-size:18px;margin:22px 0 8px}
 #pinDlg{max-width:380px}#pinDlg .db input{width:100%;min-height:48px;font-size:20px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .foot{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 30px}
 </style>
+<style>
+.fx-rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:20px}
+.fx-ring{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 8px 12px;text-align:center;position:relative;transition:transform .25s,background .25s}
+.fx-ring:hover,.fx-ring:focus{transform:translateY(-4px);background:rgba(255,255,255,.16)}
+.fx-ring svg{width:86px;height:86px;display:block;margin:0 auto}
+.fx-tr{fill:none;stroke:rgba(255,255,255,.15);stroke-width:8}
+.fx-pr{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.fx-ring b{position:absolute;top:38px;left:0;right:0;font-size:20px;line-height:1}
+.fx-ring small{display:block;font-size:13px;opacity:.9;margin-top:6px}
+.fx-ring em{display:block;font-style:normal;font-size:12px;opacity:.75}
+.fx-days{background:#ff6b4a!important;display:flex;flex-direction:column;justify-content:center}
+.fx-days b{position:static;font-size:40px}
+.fx-funnel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.fx-fh{font-weight:700;margin-bottom:8px}.fx-fh span{font-weight:400;font-size:13px;color:var(--mute);margin-inline-start:8px}
+.fx-fr{display:grid;grid-template-columns:minmax(110px,170px) 1fr 34px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.fx-fb{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.fx-fb i{display:block;height:100%;width:0;border-radius:7px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.fx-fr b{text-align:center}
+.card{transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover,.card:focus-visible{transform:translateY(-4px);box-shadow:0 8px 20px rgba(15,76,92,.14)}
+.fx-in{animation:fxUp .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fxUp{from{opacity:0;transform:translateY(14px)}}
+.fx-alert{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#b3361b;background:light-dark(#ffe3dc,#4a1f17);border-radius:999px;padding:2px 9px}
+:root[data-theme=dark] .fx-alert{color:#ffb4a3}
+.fx-alert i{width:8px;height:8px;border-radius:50%;background:#ff6b4a;animation:fxPulse 1.4s infinite}
+@keyframes fxPulse{0%{box-shadow:0 0 0 0 rgba(255,107,74,.7)}70%{box-shadow:0 0 0 8px rgba(255,107,74,0)}100%{box-shadow:0 0 0 0 rgba(255,107,74,0)}}
+.fx-conf{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.fx-conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fxFall linear forwards}
+@keyframes fxFall{to{transform:translateY(110vh) rotate(720deg)}}
+.btn[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+@media (prefers-reduced-motion:reduce){.fx-in,.fx-alert i,.fx-conf i{animation:none}.card:hover{transform:none}}
+</style>
 </head>
 <body>
 <header><div class="w">
 <h1>لوحة مبادرة «مبدعون»</h1>
 <p class="sub">متابعة فرق FTC والمؤسسين (FLL) في تعليم جدة: الاستلام والعهدة والتوثيق</p>
-<div class="kpis">
-<div class="kpi" style="background:var(--acc)"><b id="k-days">—</b><small id="k-days-l">يوم على المسابقة</small><div style="font-size:12px;opacity:.85;margin-top:4px">آخر أسبوع في يناير (تاريخ تقريبي)</div></div>
-<div class="kpi"><b id="k-ready">—</b><small>متوسط جاهزية الفرق</small><div class="bar"><i id="b-ready"></i></div></div>
-<div class="kpi"><b id="k-recv">—</b><small>استلموا المعدات <span id="n-recv"></span></small><div class="bar"><i id="b-recv"></i></div></div>
-<div class="kpi"><b id="k-arena">—</b><small>ركّبوا الحلبة <span id="n-arena"></span></small><div class="bar"><i id="b-arena"></i></div></div>
-<div class="kpi"><b id="k-reg">—</b><small>سجّلوا الفريق بالموقع <span id="n-reg"></span></small><div class="bar"><i id="b-reg"></i></div></div>
-<div class="kpi"><b id="k-sign">—</b><small>رفعوا نموذج العهدة <span id="n-sign"></span></small><div class="bar"><i id="b-sign"></i></div></div>
-<div class="kpi"><b id="k-vis">—</b><small>تمت زيارتهم <span id="n-vis"></span></small><div class="bar"><i id="b-vis"></i></div></div>
-</div>
+<div class="fx-rings"><div class="fx-ring fx-days"><b id="k-days">—</b><small id="k-days-l">يوم على المسابقة</small><em>آخر أسبوع في يناير (تقريبي)</em></div><div id="fxRings" style="display:contents"></div></div>
 <div id="state">جاري تحميل البيانات…</div>
 </div></header>
 
@@ -98,15 +122,18 @@ h3{font-size:18px;margin:22px 0 8px}
 <option value="F!جاهز">ما ركّبوا الحلبة</option>
 <option value="S:نعم">سجّلوا بالموقع</option>
 <option value="S!نعم">ما سجّلوا بالموقع</option>
+<option value="ALERT">تحتاج متابعة</option>
 <option value="O?">تمت زيارتهم</option>
 <option value="O-">لم تتم زيارتهم</option>
 </select>
 <input type="search" id="q" placeholder="ابحث باسم المدرسة أو المدرب أو الرقم" aria-label="بحث">
+<button class="btn" id="sortBtn" aria-pressed="false">الأقل جاهزية أولاً</button>
 <button class="btn" id="refresh">تحديث</button>
 <button class="btn" id="adminBtn" hidden>دخول المشرفين</button>
 </div></div>
 
 <main><div class="w">
+<div class="fx-funnel" id="fxFunnel"></div>
 <p class="count" id="count"></p>
 <div class="grid" id="grid"></div>
 </div></main>
@@ -148,6 +175,44 @@ h3{font-size:18px;margin:22px 0 8px}
 <dialog id="pinDlg"><div class="dh"><h2>دخول المشرفين</h2><p>اكتب الرمز السري للتعديل</p><button class="x" id="pinClose" aria-label="إغلاق">×</button></div><div class="db"><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"><div class="row"><button class="btn pri" id="pinOk">دخول</button><span id="pinMsg" class="co"></span></div></div></dialog>
 
 <script>
+window.FX=(function(){
+var reduce=false;try{reduce=document.documentElement.hasAttribute('data-reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+var C=2*Math.PI*38,prev={},first=true;
+function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function count(el,from,to){if(reduce||from===to){el.textContent=to+"%";return}var s=null;function st(t){if(!s)s=t;var p=Math.min(1,(t-s)/1100);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)))+"%";if(p<1)requestAnimationFrame(st)}requestAnimationFrame(st)}
+function kpis(box,list){
+  if(!box.dataset.built){
+    box.innerHTML=list.map(function(k){return '<div class="fx-ring" tabindex="0" title="'+e(k.label)+'"><svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" class="fx-tr"/><circle id="fxr-'+k.id+'" cx="46" cy="46" r="38" class="fx-pr" stroke="'+k.color+'" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'" transform="rotate(-90 46 46)"/></svg><b id="fxv-'+k.id+'">0%</b><small>'+e(k.label)+'</small><em id="fxn-'+k.id+'"></em></div>'}).join("");
+    box.dataset.built="1";
+  }
+  list.forEach(function(k){
+    var p=Math.max(0,Math.min(100,Math.round(k.pct))),o=prev[k.id]==null?0:prev[k.id];
+    var r=document.getElementById("fxr-"+k.id);if(!r)return;
+    requestAnimationFrame(function(){r.style.strokeDashoffset=C*(1-p/100)});
+    count(document.getElementById("fxv-"+k.id),o,p);
+    document.getElementById("fxn-"+k.id).textContent=k.n!=null?(k.cnt+" من "+k.n):"";
+    prev[k.id]=p;
+  });
+}
+function funnel(box,steps,n){
+  box.innerHTML='<div class="fx-fh">مسار الجاهزية <span>كم فريق وصل لكل خطوة من '+n+'</span></div>'+steps.map(function(s,i){var w=n?Math.max(s.cnt/n*100,s.cnt?3:1.5):0,c=s.cnt/n>=.75?"#1D9E75":s.cnt/n>=.35?"#e9b949":"#D85A30";return '<div class="fx-fr"><span>'+e(s.label)+'</span><div class="fx-fb"><i style="background:'+c+';--w:'+w+'%"></i></div><b>'+s.cnt+'</b></div>'}).join("");
+  requestAnimationFrame(function(){[].forEach.call(box.querySelectorAll(".fx-fb i"),function(i){i.style.width=i.style.getPropertyValue("--w")})});
+}
+function cards(grid){
+  if(!first||reduce)return;
+  [].forEach.call(grid.children,function(c,i){c.classList.add("fx-in");c.style.animationDelay=Math.min(i*35,700)+"ms"});
+  first=false;
+}
+function confetti(){
+  if(reduce)return;
+  var wrap=document.createElement("div");wrap.className="fx-conf";var cols=["#ff6b4a","#1D9E75","#7F77DD","#e9b949","#378ADD","#D4537E"];
+  for(var i=0;i<90;i++){var p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%cols.length];p.style.animationDelay=Math.random()*.6+"s";p.style.animationDuration=(1.6+Math.random()*1.4)+"s";p.style.transform="rotate("+Math.random()*360+"deg)";wrap.appendChild(p)}
+  document.body.appendChild(wrap);setTimeout(function(){wrap.remove()},3600);
+}
+return {kpis:kpis,funnel:funnel,cards:cards,confetti:confetti};
+})();
+</script>
+<script>
 (function(){
 var API="https://script.google.com/macros/s/AKfycbzgZnJy_mpqf-u0-yLj1CwPDU9BDjeoy1jzg9NlpOeXenfVoC9rTAWYp74d96xMc3BJ/exec";
 var VISITORS=["أ. غزيل الحارثي","أ. عوض المالكي","أ. مروة الجحدلي","أ. مريم وجيه"];
@@ -161,6 +226,7 @@ var SF={"18": ["1hu5cjEO1sAfS5Y_OynrSCtqQk0jvTv_f", "11urK1cDH4JxnIIRtEyGtgAVv7z
 var STEPS=[["استلم المعدات",function(t){return t.E==="تم الاستلام"}],["الحلبة مركبة",function(t){return t.F==="جاهز"}],["الروبوت ومحطة القيادة جاهزة",function(t){return t.G==="جاهز"}],["صور الجاهزية",function(t){return t.H==="نعم"}],["نموذج العهدة مرفوع",function(t){return t.K==="تم التوقيع"}],["مسجّل بالموقع",function(t){return t.S==="نعم"}],["تمت زيارته",function(t){return !!t.O}]];
 function ready(t){return STEPS.filter(function(x){return x[1](t)}).length}
 function pct(a,n){return n?Math.round(a/n*100):0}
+function needs(t){return t.E!=="تم الاستلام"||t.K!=="تم التوقيع"||!!(t.I&&t.I.trim())}
 var COMP_DATE=new Date(2027,0,24);
 function countdown(){var t=new Date();t.setHours(0,0,0,0);var d=Math.round((COMP_DATE-t)/864e5);$("k-days").textContent=d>0?d:"🏁";$("k-days-l").textContent=d>0?"يوم على المسابقة":(d===0?"المسابقة اليوم":"بدأت المسابقة")}
 var ROOT="1BxEAfMtOuZw36dhedhICbVgq7he1MGWR";
@@ -206,22 +272,24 @@ var cls={"تم الاستلام":"ok","ناقص":"mid","لم يستلم":"bad","
 function match(t){
   if(F.g&&t.g!==F.g)return false;
   if(F.c&&t.D!==F.c)return false;
-  if(F.s==="O?"&&!t.O)return false;if(F.s==="O-"&&t.O)return false;
-  if(F.s&&F.s[0]!=="O"){var col=F.s[0],op=F.s[1],val=F.s.slice(2);if(op===":"&&t[col]!==val)return false;if(op==="!"&&t[col]===val)return false}
+  if(F.s==="ALERT"&&!needs(t))return false;if(F.s==="O?"&&!t.O)return false;if(F.s==="O-"&&t.O)return false;
+  if(F.s&&F.s[0]!=="O"&&F.s!=="ALERT"){var col=F.s[0],op=F.s[1],val=F.s.slice(2);if(op===":"&&t[col]!==val)return false;if(op==="!"&&t[col]===val)return false}
   var q=F.q.trim();if(q&&(t.B+" "+t.C+" "+t.N).indexOf(q)<0)return false;
   return true;
 }
 function draw(){
   var n=teams.length;function c(k){return teams.filter(k).length}
-  function setK(id,cnt){var p=pct(cnt,n);$("k-"+id).textContent=p+"%";$("n-"+id).textContent="("+cnt+" من "+n+")";$("b-"+id).style.width=p+"%"}
-  setK("recv",c(function(t){return t.E==="تم الاستلام"}));setK("arena",c(function(t){return t.F==="جاهز"}));setK("reg",c(function(t){return t.S==="نعم"}));setK("sign",c(function(t){return t.K==="تم التوقيع"}));setK("vis",c(function(t){return !!t.O}));
-  var avg=n?Math.round(teams.reduce(function(a,t){return a+ready(t)},0)/(n*STEPS.length)*100):0;$("k-ready").textContent=avg+"%";$("b-ready").style.width=avg+"%";
-  var list=teams.filter(match);
+  var avg=n?Math.round(teams.reduce(function(a,t){return a+ready(t)},0)/(n*STEPS.length)*100):0;
+  var K=[["ready","متوسط الجاهزية","#ff6b4a",avg,null],["recv","استلموا المعدات","#2ec4a0",null,function(t){return t.E==="تم الاستلام"}],["sign","رفعوا العهدة","#a99cff",null,function(t){return t.K==="تم التوقيع"}],["arena","ركّبوا الحلبة","#5fb2ff",null,function(t){return t.F==="جاهز"}],["reg","سجّلوا بالموقع","#ffc857",null,function(t){return t.S==="نعم"}],["vis","تمت زيارتهم","#ff8fb8",null,function(t){return !!t.O}]];
+  FX.kpis($("fxRings"),K.map(function(k){var cnt=k[4]?c(k[4]):null;return {id:k[0],label:k[1],color:k[2],pct:k[4]?pct(cnt,n):k[3],cnt:cnt,n:k[4]?n:null}}));
+  FX.funnel($("fxFunnel"),STEPS.map(function(x){return {label:x[0],cnt:c(x[1])}}),n);
+  var list=teams.filter(match);if(F.sort)list.sort(function(a,b){return ready(a)-ready(b)});
   $("count").textContent=list.length+" من "+n+" فريق";
   $("grid").innerHTML=list.length?list.map(function(t,i){return '<button class="card" data-i="'+teams.indexOf(t)+'">'+
     '<div class="top"><div><div class="sc">'+esc(t.B)+'</div><div class="co">'+esc(t.C||"بدون اسم مدرب")+' · '+(t.g==="b"?"بنين":"بنات")+'</div><div class="co" dir="ltr" style="text-align:right">'+(t.N?esc(t.N):"بدون رقم")+'</div></div><span class="tag'+(t.D==="FLL"?" fll":"")+'">'+esc(t.D==="FLL"?"المؤسسين":t.D)+'</span></div>'+
-    '<div class="rd"><div class="rdb"><i style="width:'+pct(ready(t),STEPS.length)+'%;background:'+(ready(t)>=6?'#2a9d8f':ready(t)>=4?'#e9b949':'var(--acc)')+'"></i></div><span>الجاهزية '+ready(t)+'/'+STEPS.length+'</span></div>'+
+    (needs(t)?'<span class="fx-alert"><i></i>تحتاج متابعة</span>':'')+'<div class="rd"><div class="rdb"><i style="width:'+pct(ready(t),STEPS.length)+'%;background:'+(ready(t)>=6?'#2a9d8f':ready(t)>=4?'#e9b949':'var(--acc)')+'"></i></div><span>الجاهزية '+ready(t)+'/'+STEPS.length+'</span></div>'+
     '<div class="pills"><span class="p '+(cls[t.E]||"")+'">'+esc(t.E||"—")+'</span><span class="p '+(cls[t.K]||"")+'">العهدة: '+esc(t.K||"—")+'</span><span class="p '+(t.L==="نعم"?"ok":"bad")+'">الرسالة: '+esc(t.L||"—")+'</span>'+(t.F?'<span class="p '+(cls[t.F]||"")+'">الحلبة: '+esc(t.F)+'</span>':'')+(t.O?'<span class="p info">زيارة: '+esc(t.O)+'</span>':'')+'</div></button>'}).join(""):'<div class="empty">'+(n?"ما فيه فرق تطابق التصفية":"…")+'</div>';
+  if(list.length)FX.cards($("grid"));
 }
 function open(t){
   cur=t;fillEdit(t);
@@ -259,8 +327,9 @@ function save(){
   v.P=[].map.call(document.querySelectorAll("#e-P input:checked"),function(x){return x.value}).join("، ");
   v.Q=[].map.call(document.querySelectorAll("#e-Q input:checked"),function(x){return x.value}).join("، ");
   $("save").disabled=true;$("saveMsg").textContent="جاري الحفظ…";
+  var was=ready(t),nt={};for(var k0 in t)nt[k0]=t[k0];for(var k1 in v)nt[k1]=v[k1];var will=ready(nt);
   post({pin:PIN,g:t.g,M:t.M,v:v}).then(function(j){
-    if(j.ok){for(var k in v)t[k]=v[k];draw();open(t);$("saveMsg").textContent="تم الحفظ في ملف المتابعة ✓"}
+    if(j.ok){for(var k in v)t[k]=v[k];draw();open(t);$("saveMsg").textContent="تم الحفظ في ملف المتابعة ✓";if(will===STEPS.length&&was<STEPS.length){FX.confetti();$("saveMsg").textContent="🎉 الفريق جاهز بالكامل! تم الحفظ ✓"}}
     else if(j.error==="bad_pin"){logout();$("saveMsg").textContent="التعديل محمي برمز، اضغط «دخول المشرفين»";$("adminBtn").hidden=false}
     else $("saveMsg").textContent="ما انحفظ ("+j.error+")";
   }).catch(function(){$("saveMsg").textContent="ما انحفظ، تأكد من الإنترنت وجرّب مرة ثانية."}).then(function(){$("save").disabled=false});
@@ -281,6 +350,7 @@ if(PIN){$("adminBtn").hidden=false;$("adminBtn").textContent="خروج من ال
 function seg(id,k){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;F[k]=b.dataset.v;[].forEach.call($(id).children,function(x){x.setAttribute("aria-pressed",x===b)});draw()})}
 seg("f-g","g");seg("f-c","c");
 $("f-s").addEventListener("change",function(e){F.s=e.target.value;draw()});
+$("sortBtn").addEventListener("click",function(){F.sort=!F.sort;$("sortBtn").setAttribute("aria-pressed",F.sort);draw()});
 $("q").addEventListener("input",function(e){F.q=e.target.value;draw()});
 $("grid").addEventListener("click",function(e){var c=e.target.closest(".card");if(c)open(teams[+c.dataset.i])});
 $("close").addEventListener("click",function(){$("dlg").close()});

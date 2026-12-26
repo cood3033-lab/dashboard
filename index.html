@@ -103,7 +103,7 @@ h3{font-size:18px;margin:22px 0 8px}
 </select>
 <input type="search" id="q" placeholder="ابحث باسم المدرسة أو المدرب أو الرقم" aria-label="بحث">
 <button class="btn" id="refresh">تحديث</button>
-<button class="btn" id="adminBtn">دخول المشرفين</button>
+<button class="btn" id="adminBtn" hidden>دخول المشرفين</button>
 </div></div>
 
 <main><div class="w">
@@ -183,7 +183,7 @@ function parseCSV(txt){
   return rows;
 }
 function rowObj(g,v,i){return {g:g,row:i,B:v[1],C:v[2]||"",D:v[3]||"",E:v[4]||"",F:v[5]||"",G:v[6]||"",H:v[7]||"",I:v[8]||"",J:v[9]||"",K:v[10]||"",L:v[11]||"",M:String(v[12]).trim(),N:(v[13]||"").replace(/\D/g,""),O:v[14]||"",P:v[15]||"",Q:v[16]||"",R:v[17]||"",S:v[18]||""}}
-function done(out){out.sort(function(a,b){return a.g===b.g?a.row-b.row:(a.g==="b"?-1:1)});teams=out;draw();if(cur){var n=teams.filter(function(t){return t.g===cur.g&&t.M===cur.M})[0];if(n)cur=n}state("آخر تحديث: "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})+(PIN?" · وضع التعديل مفعّل":""))}
+function done(out){out.sort(function(a,b){return a.g===b.g?a.row-b.row:(a.g==="b"?-1:1)});teams=out;draw();if(cur){var n=teams.filter(function(t){return t.g===cur.g&&t.M===cur.M})[0];if(n)cur=n}state("آخر تحديث: "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"}))}
 function loadCSV(){
   var out=[];
   return Promise.all(["b","g"].map(function(g){
@@ -240,7 +240,7 @@ function open(t){
   $("dlg").showModal();
 }
 function fillEdit(t){
-  $("editBox").hidden=!PIN;if(!PIN)return;
+  $("editBox").hidden=false;
   ["E","F","G","H","K","L"].forEach(function(k){$("e-"+k).value=t[k]||""});
   $("e-S").value=t.S==="نعم"?"نعم":"لا";$("e-N").value=t.N||"";$("e-I").value=t.I||"";$("e-R").value=t.R||"";
   $("e-O").value=/^\d{4}-\d{2}-\d{2}$/.test(t.O||"")?t.O:"";
@@ -253,7 +253,7 @@ function fillEdit(t){
 }
 function post(body){return fetch(API,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()})}
 function save(){
-  var t=cur;if(!t||!PIN)return;var v={};
+  var t=cur;if(!t)return;var v={};
   ["E","F","G","H","K","L","S","I","R","O"].forEach(function(k){v[k]=$("e-"+k).value});
   v.N=$("e-N").value.replace(/\D/g,"");
   v.P=[].map.call(document.querySelectorAll("#e-P input:checked"),function(x){return x.value}).join("، ");
@@ -261,11 +261,11 @@ function save(){
   $("save").disabled=true;$("saveMsg").textContent="جاري الحفظ…";
   post({pin:PIN,g:t.g,M:t.M,v:v}).then(function(j){
     if(j.ok){for(var k in v)t[k]=v[k];draw();open(t);$("saveMsg").textContent="تم الحفظ في ملف المتابعة ✓"}
-    else if(j.error==="bad_pin"){logout();$("saveMsg").textContent="الرمز غير صحيح، ادخل مرة ثانية."}
+    else if(j.error==="bad_pin"){logout();$("saveMsg").textContent="التعديل محمي برمز، اضغط «دخول المشرفين»";$("adminBtn").hidden=false}
     else $("saveMsg").textContent="ما انحفظ ("+j.error+")";
   }).catch(function(){$("saveMsg").textContent="ما انحفظ، تأكد من الإنترنت وجرّب مرة ثانية."}).then(function(){$("save").disabled=false});
 }
-function logout(){PIN=null;try{sessionStorage.removeItem("pin")}catch(e){}$("adminBtn").textContent="دخول المشرفين";$("editBox").hidden=true;state("تم الخروج من وضع التعديل")}
+function logout(){PIN=null;try{sessionStorage.removeItem("pin")}catch(e){}$("adminBtn").textContent="دخول المشرفين"}
 function login(){
   var p=$("pinIn").value.trim();if(!p)return;$("pinMsg").textContent="جاري التحقق…";
   post({pin:p,action:"check"}).then(function(j){
@@ -277,7 +277,7 @@ $("adminBtn").addEventListener("click",function(){if(PIN){logout();return}if(API
 $("pinOk").addEventListener("click",login);$("pinIn").addEventListener("keydown",function(e){if(e.key==="Enter")login()});
 $("pinClose").addEventListener("click",function(){$("pinDlg").close()});
 $("save").addEventListener("click",save);
-if(PIN)$("adminBtn").textContent="خروج من التعديل";
+if(PIN){$("adminBtn").hidden=false;$("adminBtn").textContent="خروج من التعديل"}
 function seg(id,k){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;F[k]=b.dataset.v;[].forEach.call($(id).children,function(x){x.setAttribute("aria-pressed",x===b)});draw()})}
 seg("f-g","g");seg("f-c","c");
 $("f-s").addEventListener("change",function(e){F.s=e.target.value;draw()});
